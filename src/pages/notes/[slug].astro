@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  const files = import.meta.glob('../../content/notes/*.md', { eager: true });
+  return Object.entries(files).map(([path, file]: any) => {
+    const slug = path.split('/').pop()?.replace('.md', '') || '';
+    return {
+      params: { slug },
+      props: { ...file, slug },
+    };
+  });
+}
+
+const { frontmatter, Content } = Astro.props;
+const { title, date, tags = [] } = frontmatter;
+---
+
+<BaseLayout title={title}>
+  <div class="article">
+    <a href="/notes" class="back-link">← 返回笔记列表</a>
+
+    <div class="article-header">
+      <h1 class="article-title">{title}</h1>
+      {date && <div class="article-meta">发布于: {date}</div>}
+      {tags.length > 0 && (
+        <div class="tags">
+          {tags.map((tag: string) => <span class="tag">{tag}</span>)}
+        </div>
+      )}
+    </div>
+
+    <div class="article-content">
+      <Content />
+    </div>
+  </div>
+</BaseLayout>

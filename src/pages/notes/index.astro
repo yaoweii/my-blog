@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const files = import.meta.glob('../../content/notes/*.md', { eager: true });
+const notes = Object.entries(files).map(([path, file]: any) => ({
+  slug: path.split('/').pop()?.replace('.md', '') || '',
+  ...file.frontmatter,
+}));
+---
+
+<BaseLayout title="笔记">
+  <div class="hero">
+    <h1>📝 学习笔记</h1>
+    <p>日常学习与思考记录</p>
+  </div>
+
+  {notes.length === 0 ? (
+    <p style="text-align: center; color: var(--text-muted); padding: 2rem;">
+      暂无笔记，快来添加第一篇吧！
+    </p>
+  ) : (
+    <div class="grid">
+      {notes.map(note => (
+        <a href={`/notes/${note.slug}`} class="card">
+          <h3 class="card-title">{note.title}</h3>
+          {note.date && <div class="card-meta">{note.date}</div>}
+          {note.description && <p class="card-description">{note.description}</p>}
+        </a>
+      ))}
+    </div>
+  )}
+</BaseLayout>

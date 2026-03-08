@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const files = import.meta.glob('../../content/algorithms/*.md', { eager: true });
+const algorithms = Object.entries(files).map(([path, file]: any) => ({
+  slug: path.split('/').pop()?.replace('.md', '') || '',
+  ...file.frontmatter,
+}));
+---
+
+<BaseLayout title="算法">
+  <div class="hero">
+    <h1>🧮 算法笔记</h1>
+    <p>常用算法与数据结构总结</p>
+  </div>
+
+  {algorithms.length === 0 ? (
+    <p style="text-align: center; color: var(--text-muted); padding: 2rem;">
+      暂无算法文章，快来添加第一篇吧！
+    </p>
+  ) : (
+    <div class="grid">
+      {algorithms.map(algo => (
+        <a href={`/algorithms/${algo.slug}`} class="card">
+          <h3 class="card-title">{algo.title}</h3>
+          {algo.difficulty && (
+            <div class="card-meta">
+              难度: {algo.difficulty}
+            </div>
+          )}
+          {algo.date && <div class="card-meta">{algo.date}</div>}
+        </a>
+      ))}
+    </div>
+  )}
+</BaseLayout>

@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { categories } from '../content/config';
+
+// 统计各分类的文章数量
+const bookFiles = import.meta.glob('../content/books/*.md', { eager: true });
+const algorithmFiles = import.meta.glob('../content/algorithms/*.md', { eager: true });
+const noteFiles = import.meta.glob('../content/notes/*.md', { eager: true });
+const projectFiles = import.meta.glob('../content/projects/*.md', { eager: true });
+
+const counts = {
+  books: Object.keys(bookFiles).length,
+  algorithms: Object.keys(algorithmFiles).length,
+  notes: Object.keys(noteFiles).length,
+  projects: Object.keys(projectFiles).length,
+};
+---
+
+<BaseLayout title="首页">
+  <div class="hero">
+    <h1>欢迎来到我的博客</h1>
+    <p>分享我的学习笔记、算法总结、阅读书籍和项目作品</p>
+  </div>
+
+  <div class="grid">
+    {categories.map(cat => (
+      <a href={cat.path} class="category-card">
+        <div class="category-icon">{cat.icon}</div>
+        <div class="category-title">{cat.label}</div>
+        <div class="category-count">{counts[cat.id] || 0} 篇内容</div>
+      </a>
+    ))}
+  </div>
+</BaseLayout>

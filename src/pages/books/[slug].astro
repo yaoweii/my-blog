@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  const files = import.meta.glob('../../content/books/*.md', { eager: true });
+  return Object.entries(files).map(([path, file]: any) => {
+    const slug = path.split('/').pop()?.replace('.md', '') || '';
+    return {
+      params: { slug },
+      props: { ...file, slug },
+    };
+  });
+}
+
+const { frontmatter, Content } = Astro.props;
+const { title, author, pdf, description, tags = [] } = frontmatter;
+---
+
+<BaseLayout title={title}>
+  <div class="article">
+    <a href="/books" class="back-link">← 返回书籍列表</a>
+
+    <div class="article-header">
+      <h1 class="article-title">{title}</h1>
+      {author && <div class="article-meta">作者: {author}</div>}
+      {description && <p class="card-description">{description}</p>}
+      {pdf && (
+        <a href={pdf} class="pdf-download" target="_blank" rel="noopener">
+          📥 下载 PDF
+        </a>
+      )}
+      {tags.length > 0 && (
+        <div class="tags">
+          {tags.map((tag: string) => <span class="tag">{tag}</span>)}
+        </div>
+      )}
+    </div>
+
+    <div class="article-content">
+      <Content />
+    </div>
+  </div>
+</BaseLayout>

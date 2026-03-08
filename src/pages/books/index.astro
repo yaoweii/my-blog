@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const files = import.meta.glob('../../content/books/*.md', { eager: true });
+const books = Object.entries(files).map(([path, file]: any) => ({
+  slug: path.split('/').pop()?.replace('.md', '') || '',
+  ...file.frontmatter,
+}));
+---
+
+<BaseLayout title="书籍">
+  <div class="hero">
+    <h1>📚 我的书架</h1>
+    <p>收藏的优质技术书籍</p>
+  </div>
+
+  {books.length === 0 ? (
+    <p style="text-align: center; color: var(--text-muted); padding: 2rem;">
+      暂无书籍，快来添加第一本吧！
+    </p>
+  ) : (
+    <div class="grid">
+      {books.map(book => (
+        <a href={`/books/${book.slug}`} class="card">
+          <h3 class="card-title">{book.title}</h3>
+          {book.author && <div class="card-meta">作者: {book.author}</div>}
+          {book.description && <p class="card-description">{book.description}</p>}
+          {book.pdf && <div class="card-meta">📥 可下载 PDF</div>}
+        </a>
+      ))}
+    </div>
+  )}
+</BaseLayout>

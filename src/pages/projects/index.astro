@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const files = import.meta.glob('../../content/projects/*.md', { eager: true });
+const projects = Object.entries(files).map(([path, file]: any) => ({
+  slug: path.split('/').pop()?.replace('.md', '') || '',
+  ...file.frontmatter,
+}));
+---
+
+<BaseLayout title="项目">
+  <div class="hero">
+    <h1>🚀 我的项目</h1>
+    <p>个人项目与作品展示</p>
+  </div>
+
+  {projects.length === 0 ? (
+    <p style="text-align: center; color: var(--text-muted); padding: 2rem;">
+      暂无项目，快来添加第一个吧！
+    </p>
+  ) : (
+    <div class="grid">
+      {projects.map(project => (
+        <a href={`/projects/${project.slug}`} class="card">
+          <h3 class="card-title">{project.title}</h3>
+          {project.description && <p class="card-description">{project.description}</p>}
+          <div class="card-meta">
+            {project.demo && '🔗 演示 '}
+            {project.repo && '📦 源码'}
+          </div>
+        </a>
+      ))}
+    </div>
+  )}
+</BaseLayout>

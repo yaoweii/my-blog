@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  const files = import.meta.glob('../../content/projects/*.md', { eager: true });
+  return Object.entries(files).map(([path, file]: any) => {
+    const slug = path.split('/').pop()?.replace('.md', '') || '';
+    return {
+      params: { slug },
+      props: { ...file, slug },
+    };
+  });
+}
+
+const { frontmatter, Content } = Astro.props;
+const { title, demo, repo, tags = [] } = frontmatter;
+---
+
+<BaseLayout title={title}>
+  <div class="article">
+    <a href="/projects" class="back-link">← 返回项目列表</a>
+
+    <div class="article-header">
+      <h1 class="article-title">{title}</h1>
+      <div class="article-meta">
+        {demo && <a href={demo} target="_blank" rel="noopener">查看演示</a>}
+        {demo && repo && ' · '}
+        {repo && <a href={repo} target="_blank" rel="noopener">源代码</a>}
+      </div>
+      {tags.length > 0 && (
+        <div class="tags">
+          {tags.map((tag: string) => <span class="tag">{tag}</span>)}
+        </div>
+      )}
+    </div>
+
+    <div class="article-content">
+      <Content />
+    </div>
+  </div>
+</BaseLayout>
